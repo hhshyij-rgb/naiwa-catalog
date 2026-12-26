@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>奶蛙超市 · 云端商品库管理后台</title>
+  <style>
+    :root {
+      --bg: #FAF9F5;
+      --card: #FFFFFF;
+      --surface-soft: #F3EFE4;
+      --orange: #D97757;
+      --orange-soft: #FAE6DD;
+      --yellow: #E8C547;
+      --yellow-soft: #FDF5D7;
+      --red: #C6483B;
+      --red-soft: #FBE9E7;
+      --green: #2E7D5B;
+      --green-soft: #E5F4EC;
+      --text: #1F1E1B;
+      --text-sec: #6E6A61;
+      --border: #E8E2D5;
+      --radius: 18px;
+      --shadow: 0 8px 24px rgba(31, 30, 27, 0.06);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+      padding-bottom: 88px;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .brand-title {
+      font-family: Georgia, "Songti SC", "STSong", serif;
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-sec);
+      margin-top: 2px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+    .stat-box.warn { background: var(--yellow-soft); border-color: rgba(232, 197, 71, 0.6); }
+    .stat-num { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .stat-label { font-size: 12px; color: var(--text-sec); margin-top: 2px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--orange); color: #FFF; }
+    .btn-soft { background: var(--orange-soft); color: var(--orange); }
+    .btn-neutral { background: var(--surface-soft); color: var(--text); }
+    .btn-danger { background: var(--red-soft); color: var(--red); }
+    .btn-sm { padding: 7px 11px; font-size: 13px; border-radius: 10px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 14px;
+      background: #FFF;
+      color: var(--text);
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--orange);
+    }
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-top: 10px;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+      color: var(--orange);
+      font-weight: 600;
+    }
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .product-card.inactive { opacity: 0.62; }
+    .product-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .product-name {
+      font-family: Georgia, "Songti SC", serif;
+      font-size: 17px;
+      font-weight: 700;
+      margin: 4px 0;
+    }
+    .meta-line { font-size: 12px; color: var(--text-sec); }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--green-soft); color: var(--green); }
+    .badge-off { background: var(--surface-soft); color: var(--text-sec); }
+    .badge-stale { background: var(--red-soft); color: var(--red); }
+    .badge-tag { background: var(--yellow-soft); color: var(--text); }
+    .price-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 10px 0;
+    }
+    @media (max-width: 520px) {
+      .price-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .price-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .fab-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      z-index: 20;
+    }
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 19, 17, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-mask.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border-radius: 22px 22px 0 0;
+      padding: 20px 18px 28px;
+    }
+    @media (min-width: 740px) {
+      .modal-mask { align-items: center; }
+      .modal-sheet { border-radius: 22px; }
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-sec);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1F1E1B;
+      color: #FFF;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 100;
+      display: none;
+    }
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1 class="brand-title">奶蛙超市 · 云端商品库后台</h1>
+        <div class="brand-sub" id="catalogMeta">尚未加载商品库</div>
+      </div>
+      <button class="btn btn-primary" onclick="openProductModal()">+ 新增商品</button>
+    </div>
+
+    <!-- 云端连接与文件导入导出 -->
+    <div class="card">
+      <details id="syncPanel">
+        <summary>数据源与云端发布（支持手机直连 GitHub / 本地导入导出）</summary>
+        <div style="margin-top: 12px;">
+          <div class="toolbar" style="margin-bottom: 12px;">
+            <button class="btn btn-soft btn-sm" onclick="loadRelativeCatalog()">读取同仓库 ../cloud/catalog.json</button>
+            <label class="btn btn-neutral btn-sm" style="margin:0;">
+              导入本地 JSON
+              <input type="file" accept=".json,application/json" style="display:none" onchange="importJsonFile(event)" />
+            </label>
+            <button class="btn btn-neutral btn-sm" onclick="exportJsonFile()">导出 catalog.json</button>
+            <button class="btn btn-neutral btn-sm" onclick="copyJsonText()">复制 JSON</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label>GitHub 仓库（owner/repo）</label>
+              <input id="ghRepo" placeholder="例如 yourname/naiwa-catalog" />
+            </div>
+            <div class="field">
+              <label>分支（默认 main）</label>
+              <input id="ghBranch" value="main" />
+            </div>
+            <div class="field">
+              <label>JSON 路径</label>
+              <input id="ghPath" value="cloud/catalog.json" />
+            </div>
+            <div class="field">
+              <label>GitHub PAT（仅存本地浏览器，不上传第三方）</label>
+              <input id="ghToken" type="password" placeholder="github_pat_..." />
+            </div>
+          </div>
+
+          <div class="toolbar" style="margin-top: 10px;">
+            <button class="btn btn-neutral btn-sm" onclick="saveGithubConfig()">保存配置</button>
+            <button class="btn btn-soft btn-sm" onclick="pullFromGithub()">从 GitHub 拉取</button>
+            <button class="btn btn-primary btn-sm" onclick="pushToGithub()">保存并发布到云端</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- 看板统计 -->
+    <div class="stats-grid">
+      <div class="stat-box" onclick="setStatusFilter('ALL')">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">全部商品</div>
+      </div>
+      <div class="stat-box" onclick="setStatusFilter('ACTIVE')">
+        <div class="stat-num" id="statActive">0</div>
+        <div class="stat-label">已上架</div>
+      </div>
+      <div class="stat-box" onclick="setStatusFilter('INACTIVE')">
+        <div class="stat-num" id="statInactive">0</div>
+        <div class="stat-label">已下架</div>
+      </div>
+      <div class="stat-box warn" onclick="setStatusFilter('STALE')">
+        <div class="stat-num" id="statStale">0</div>
+        <div class="stat-label">超 60 天未更新</div>
+      </div>
+    </div>
+
+    <!-- 搜索与筛选 -->
+    <div class="card">
+      <input id="searchInput" placeholder="搜索商品名、品牌、ID、国家..." oninput="renderList()" />
+      <div class="pill-row">
+        <button class="pill active" data-scene="ALL" onclick="setSceneFilter('ALL', this)">全部场景</button>
+        <button class="pill" data-scene="OUTING" onclick="setSceneFilter('OUTING', this)">出门在外</button>
+        <button class="pill" data-scene="DORM" onclick="setSceneFilter('DORM', this)">宿舍生活</button>
+        <button class="pill" data-scene="STUDY" onclick="setSceneFilter('STUDY', this)">学习生活</button>
+        <button class="pill" id="staleFilterPill" onclick="toggleStaleOnly(this)">仅看超 60 天未更新</button>
+      </div>
+    </div>
+
+    <!-- 商品列表 -->
+    <div id="productList"></div>
+  </div>
+
+  <!-- 手机底部快捷操作栏 -->
+  <div class="fab-bar">
+    <button class="btn btn-neutral" onclick="exportJsonFile()">下载 JSON</button>
+    <button class="btn btn-primary" onclick="pushToGithub()">发布到云端</button>
+  </div>
+
+  <!-- 快捷改价弹窗 -->
+  <div id="priceModal" class="modal-mask">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;" id="priceModalTitle">快捷改价</h3>
+        <button class="btn btn-neutral btn-sm" onclick="closePriceModal()">关闭</button>
+      </div>
+      <div id="priceFields" class="form-grid"></div>
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn btn-neutral" onclick="closePriceModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveQuickPrice()">保存并更新日期</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增 / 完整编辑商品弹窗 -->
+  <div id="productModal" class="modal-mask">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;" id="productModalTitle">新增商品</h3>
+        <button class="btn btn-neutral btn-sm" onclick="closeProductModal()">关闭</button>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>商品 ID（唯一英文/下划线）</label><input id="fId" /></div>
+        <div class="field"><label>商品名称</label><input id="fName" /></div>
+        <div class="field"><label>品牌</label><input id="fBrand" /></div>
+        <div class="field"><label>品牌国家</label><input id="fCountry" value="日本" /></div>
+        <div class="field">
+          <label>主场景</label>
+          <select id="fScene" onchange="syncSubCategoryOptions()">
+            <option value="OUTING">出门在外</option>
+            <option value="DORM">宿舍生活</option>
+            <option value="STUDY">学习生活</option>
+          </select>
+        </div>
+        <div class="field"><label>子分类</label><select id="fSubCategory"></select></div>
+        <div class="field">
+          <label>性价比标签</label>
+          <select id="fValueTag">
+            <option value="MUST_BUY">日常实用</option>
+            <option value="HAS_ALT">平价替代</option>
+            <option value="UPGRADE">预算够再买</option>
+            <option value="AVOID">不建议买</option>
+          </select>
+        </div>
+        <div class="field"><label>推荐指数（1-5）</label><input id="fRating" type="number" min="1" max="5" value="5" /></div>
+        <div class="field"><label>参考最低价（元）</label><input id="fPriceMin" type="number" value="59" /></div>
+        <div class="field"><label>参考最高价（元）</label><input id="fPriceMax" type="number" value="79" /></div>
+        <div class="field"><label>规格铭牌（如 500ml · 约210g）</label><input id="fSpecBadge" /></div>
+        <div class="field"><label>搜索关键词</label><input id="fKeyword" /></div>
+      </div>
+
+      <div class="field" style="margin-top:10px;">
+        <label>核心卖点标签（逗号分隔，2-3个短词）</label>
+        <input id="fHighlights" placeholder="例如：自重极轻, 十年质保, 不漏水" />
+      </div>
+      <div class="field" style="margin-top:10px;">
+        <label>直观大小参照（使用约/参考值）</label>
+        <input id="fSizeRef" placeholder="例如：约1瓶500ml矿泉水大小（参考值）" />
+      </div>
+      <div class="field" style="margin-top:10px;"><label>为什么推荐</label><textarea id="fReason" rows="2"></textarea></div>
+      <div class="field" style="margin-top:10px;"><label>适合谁</label><input id="fSuitable" /></div>
+      <div class="field" style="margin-top:10px;"><label>购买与使用注意</label><input id="fCaution" /></div>
+
+      <div class="form-grid" style="margin-top:10px;">
+        <div class="field"><label>淘宝联盟商品 ID（预留）</label><input id="fTbId" placeholder="选填" /></div>
+        <div class="field"><label>京东联盟 SKU ID（预留）</label><input id="fJdId" placeholder="选填" /></div>
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:16px;align-items:center;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:14px;">
+          <input id="fActive" type="checkbox" checked style="width:auto;" /> 上架展示
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:14px;">
+          <input id="fTodayPick" type="checkbox" style="width:auto;" /> 设为今日推荐
+        </label>
+      </div>
+
+      <div style="margin-top:16px;display:flex;gap:10px;justify-content:flex-end;">
+        <button class="btn btn-neutral" onclick="closeProductModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveProductForm()">保存商品</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUB_CATEGORIES = {
+      OUTING: [
+        { value: "COMMUTE", label: "通勤出行" },
+        { value: "TRAVEL", label: "旅行住宿" },
+        { value: "GROOMING", label: "形象管理" },
+        { value: "EMERGENCY", label: "应急小物" },
+        { value: "FITNESS", label: "运动健身" }
+      ],
+      DORM: [
+        { value: "SLEEP", label: "睡眠休息" },
+        { value: "DESK", label: "桌面空间" },
+        { value: "PERSONAL_CARE", label: "清洁洗护" },
+        { value: "DINING", label: "饮食生活" },
+        { value: "SEASONAL", label: "季节需求" },
+        { value: "SNACKS", label: "零食饮料" },
+        { value: "STORAGE", label: "宿舍收纳" }
+      ],
+      STUDY: [
+        { value: "DIGITAL", label: "数码装备" },
+        { value: "TECH_ACCESSORIES", label: "数码配件" },
+        { value: "STATIONERY", label: "文具用品" },
+        { value: "JOURNALING", label: "文具手账" },
+        { value: "PRODUCTIVITY", label: "效率工具" },
+        { value: "EXAM_SPRINT", label: "考试冲刺" }
+      ]
+    };
+    const PLATFORM_LABELS = {
+      TAOBAO: "淘宝/天猫",
+      JD: "京东",
+      PDD: "拼多多",
+      DOUYIN: "抖音商城"
+    };
+    const FORBIDDEN_MEDICAL = ["治颈椎", "治疗颈椎", "治脱发", "治疗脱发", "根治", "包治"];
+
+    let catalog = {
+      schemaVersion: 1,
+      catalogVersion: "1.8.0",
+      updatedAt: todayStr(),
+      staleThresholdDays: 60,
+      popularBrands: [],
+      products: [],
+      avoidItems: [],
+      budgetBundles: [],
+      problemGuides: [],
+      cleanCareProfiles: []
+    };
+    let sceneFilter = "ALL";
+    let statusFilter = "ALL";
+    let editingPriceId = null;
+    let editingProductId = null;
+    let currentGithubSha = null;
+
+    function todayStr() {
+      const d = new Date();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${d.getFullYear()}-${m}-${day}`;
+    }
+
+    function daysBetween(isoDate) {
+      if (!isoDate) return 0;
+      const from = new Date(isoDate.length === 7 ? `${isoDate}-01` : isoDate);
+      if (isNaN(from.getTime())) return 0;
+      const now = new Date(todayStr());
+      return Math.floor((now - from) / 86400000);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function loadGithubConfig() {
+      document.getElementById("ghRepo").value = localStorage.getItem("naiwa_gh_repo") || "";
+      document.getElementById("ghBranch").value = localStorage.getItem("naiwa_gh_branch") || "main";
+      document.getElementById("ghPath").value = localStorage.getItem("naiwa_gh_path") || "cloud/catalog.json";
+      document.getElementById("ghToken").value = localStorage.getItem("naiwa_gh_token") || "";
+    }
+
+    function saveGithubConfig() {
+      localStorage.setItem("naiwa_gh_repo", document.getElementById("ghRepo").value.trim());
+      localStorage.setItem("naiwa_gh_branch", document.getElementById("ghBranch").value.trim() || "main");
+      localStorage.setItem("naiwa_gh_path", document.getElementById("ghPath").value.trim() || "cloud/catalog.json");
+      localStorage.setItem("naiwa_gh_token", document.getElementById("ghToken").value.trim());
+      showToast("GitHub 配置已保存到本地浏览器");
+    }
+
+    async function loadRelativeCatalog() {
+      try {
+        const res = await fetch("../cloud/catalog.json?_=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        applyCatalogData(data, "已加载 ../cloud/catalog.json");
+      } catch (err) {
+        showToast("自动读取失败，请改用「导入本地 JSON」或 GitHub 拉取");
+      }
+    }
+
+    function importJsonFile(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          applyCatalogData(data, `已导入 ${file.name}`);
+        } catch (e) {
+          showToast("JSON 解析失败：" + e.message);
+        }
+      };
+      reader.readAsText(file, "utf-8");
+      ev.target.value = "";
+    }
+
+    function applyCatalogData(data, tip) {
+      if (!data || !Array.isArray(data.products)) {
+        showToast("无效的商品库 JSON 结构");
+        return;
+      }
+      catalog = data;
+      renderAll();
+      showToast(tip);
+    }
+
+    async function pullFromGithub() {
+      saveGithubConfig();
+      const repo = document.getElementById("ghRepo").value.trim();
+      const branch = document.getElementById("ghBranch").value.trim() || "main";
+      const path = document.getElementById("ghPath").value.trim() || "cloud/catalog.json";
+      const token = document.getElementById("ghToken").value.trim();
+      if (!repo) { showToast("请先填写 GitHub 仓库（owner/repo）"); return; }
+
+      try {
+        const headers = { "Accept": "application/vnd.github+json" };
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+        const url = `https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`;
+        const res = await fetch(url, { headers });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        currentGithubSha = json.sha;
+        const rawText = decodeBase64Utf8(json.content);
+        applyCatalogData(JSON.parse(rawText), "已从 GitHub 拉取最新商品库");
+      } catch (err) {
+        showToast("拉取失败：" + err.message);
+      }
+    }
+
+    async function pushToGithub() {
+      saveGithubConfig();
+      const repo = document.getElementById("ghRepo").value.trim();
+      const branch = document.getElementById("ghBranch").value.trim() || "main";
+      const path = document.getElementById("ghPath").value.trim() || "cloud/catalog.json";
+      const token = document.getElementById("ghToken").value.trim();
+      if (!repo || !token) {
+        showToast("请先在上方填写 GitHub 仓库和 PAT，或改用「下载 JSON」");
+        document.getElementById("syncPanel").open = true;
+        return;
+      }
+
+      try {
+        catalog.updatedAt = todayStr();
+        const headers = {
+          "Accept": "application/vnd.github+json",
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        };
+        const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
+        if (!currentGithubSha) {
+          const checkRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
+          if (checkRes.ok) {
+            const existing = await checkRes.json();
+            currentGithubSha = existing.sha;
+          }
+        }
+        const body = {
+          message: `chore(catalog): update catalog via web admin (${todayStr()})`,
+          content: encodeBase64Utf8(JSON.stringify(catalog, null, 2) + "\n"),
+          branch
+        };
+        if (currentGithubSha) body.sha = currentGithubSha;
+
+        const putRes = await fetch(apiUrl, { method: "PUT", headers, body: JSON.stringify(body) });
+        if (!putRes.ok) throw new Error("HTTP " + putRes.status);
+        const putJson = await putRes.json();
+        currentGithubSha = putJson.content && putJson.content.sha ? putJson.content.sha : currentGithubSha;
+        renderAll();
+        showToast("已发布到云端仓库，App 下次启动即可拉取更新");
+      } catch (err) {
+        showToast("发布失败：" + err.message);
+      }
+    }
+
+    function encodeBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+    function decodeBase64Utf8(b64) {
+      const bin = atob(b64.replace(/\s+/g, ""));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    function exportJsonFile() {
+      catalog.updatedAt = todayStr();
+      const blob = new Blob([JSON.stringify(catalog, null, 2) + "\n"], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "catalog.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      renderAll();
+      showToast("已导出最新 catalog.json");
+    }
+
+    async function copyJsonText() {
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(catalog, null, 2) + "\n");
+        showToast("已复制完整 JSON 到剪贴板");
+      } catch {
+        showToast("复制失败，请使用「导出 catalog.json」");
+      }
+    }
+
+    function setStatusFilter(mode) {
+      statusFilter = mode;
+      document.getElementById("staleFilterPill").classList.toggle("active", mode === "STALE");
+      renderList();
+    }
+
+    function toggleStaleOnly(btn) {
+      statusFilter = statusFilter === "STALE" ? "ALL" : "STALE";
+      btn.classList.toggle("active", statusFilter === "STALE");
+      renderList();
+    }
+
+    function setSceneFilter(scene, btn) {
+      sceneFilter = scene;
+      document.querySelectorAll(".pill[data-scene]").forEach(el => el.classList.remove("active"));
+      btn.classList.add("active");
+      renderList();
+    }
+
+    function renderAll() {
+      const total = catalog.products.length;
+      const active = catalog.products.filter(p => p.isActive !== false).length;
+      const inactive = total - active;
+      const threshold = catalog.staleThresholdDays || 60;
+      const stale = catalog.products.filter(p => daysBetween(p.updatedAt) >= threshold).length;
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statActive").textContent = active;
+      document.getElementById("statInactive").textContent = inactive;
+      document.getElementById("statStale").textContent = stale;
+      document.getElementById("catalogMeta").textContent =
+        `版本 ${catalog.catalogVersion || "1.8.0"} · 更新 ${catalog.updatedAt || todayStr()} · 共 ${total} 件商品`;
+      renderList();
+    }
+
+    function renderList() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const threshold = catalog.staleThresholdDays || 60;
+      const filtered = catalog.products.filter(p => {
+        if (sceneFilter !== "ALL" && p.scene !== sceneFilter) return false;
+        const active = p.isActive !== false;
+        if (statusFilter === "ACTIVE" && !active) return false;
+        if (statusFilter === "INACTIVE" && active) return false;
+        if (statusFilter === "STALE" && daysBetween(p.updatedAt) < threshold) return false;
+        if (q) {
+          const hay = `${p.id} ${p.name} ${p.brand} ${p.brandCountry}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById("productList");
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="card" style="text-align:center;color:var(--text-sec);">没有匹配的记录，试试导入 catalog.json 或调整筛选条件</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(p => {
+        const active = p.isActive !== false;
+        const days = daysBetween(p.updatedAt);
+        const isStale = days >= threshold;
+        const pricesHtml = (p.platformPrices || []).map(pp => {
+          const label = PLATFORM_LABELS[pp.platform] || pp.platform;
+          const val = pp.minPrice != null ? `¥${pp.minPrice}-${pp.maxPrice ?? pp.minPrice}` : "暂无";
+          return `<div class="price-cell"><b>${label}</b><br/>${val}</div>`;
+        }).join("");
+
+        return `
+          <div class="product-card ${active ? "" : "inactive"}">
+            <div class="product-top">
+              <div>
+                <div class="meta-line">${escapeHtml(p.brand)} · ${escapeHtml(p.brandCountry)} · ID: ${escapeHtml(p.id)}</div>
+                <div class="product-name">${escapeHtml(p.name)}</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+                <span class="badge ${active ? "badge-ok" : "badge-off"}">${active ? "已上架" : "已下架"}</span>
+                ${isStale ? `<span class="badge badge-stale">超 ${days} 天未更新</span>` : `<span class="badge badge-tag">更新 ${escapeHtml(p.updatedAt || todayStr())}</span>`}
+              </div>
+            </div>
+            <div class="meta-line">参考区间：${escapeHtml(p.priceRangeText)} · 规格：${escapeHtml(p.specBadge || "-")}</div>
+            <div class="price-grid">${pricesHtml}</div>
+            <div class="card-actions">
+              <button class="btn btn-soft btn-sm" onclick="openPriceModal('${escapeAttr(p.id)}')">快捷改价</button>
+              <button class="btn btn-neutral btn-sm" onclick="toggleActive('${escapeAttr(p.id)}')">${active ? "下架" : "上架"}</button>
+              <button class="btn btn-neutral btn-sm" onclick="openProductModal('${escapeAttr(p.id)}')">完整编辑</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleActive(id) {
+      const p = catalog.products.find(item => item.id === id);
+      if (!p) return;
+      p.isActive = p.isActive === false;
+      p.updatedAt = todayStr();
+      renderAll();
+      showToast(p.isActive ? `已上架：${p.name}` : `已下架：${p.name}`);
+    }
+
+    function openPriceModal(id) {
+      const p = catalog.products.find(item => item.id === id);
+      if (!p) return;
+      editingPriceId = id;
+      document.getElementById("priceModalTitle").textContent = `快捷改价 · ${p.name}`;
+      const container = document.getElementById("priceFields");
+      container.innerHTML = (p.platformPrices || []).map(pp => {
+        const label = PLATFORM_LABELS[pp.platform] || pp.platform;
+        return `
+          <div class="field">
+            <label>${label} 最低价（留空表示暂无）</label>
+            <input id="qp_min_${pp.platform}" type="number" value="${pp.minPrice ?? ""}" />
+          </div>
+          <div class="field">
+            <label>${label} 最高价</label>
+            <input id="qp_max_${pp.platform}" type="number" value="${pp.maxPrice ?? ""}" />
+          </div>
+        `;
+      }).join("");
+      document.getElementById("priceModal").classList.add("open");
+    }
+
+    function closePriceModal() {
+      document.getElementById("priceModal").classList.remove("open");
+      editingPriceId = null;
+    }
+
+    function saveQuickPrice() {
+      const p = catalog.products.find(item => item.id === editingPriceId);
+      if (!p) return;
+      const today = todayStr();
+      const mins = [];
+      const maxs = [];
+
+      for (const pp of p.platformPrices) {
+        const minRaw = document.getElementById(`qp_min_${pp.platform}`).value.trim();
+        const maxRaw = document.getElementById(`qp_max_${pp.platform}`).value.trim();
+        if (minRaw === "") {
+          pp.minPrice = null;
+          pp.maxPrice = null;
+          pp.priceText = null;
+        } else {
+          const minV = parseInt(minRaw, 10);
+          const maxV = maxRaw === "" ? minV : Math.max(minV, parseInt(maxRaw, 10));
+          pp.minPrice = minV;
+          pp.maxPrice = maxV;
+          pp.priceText = `${minV}-${maxV}元`;
+          pp.available = true;
+          mins.push(minV);
+          maxs.push(maxV);
+        }
+        pp.updatedAt = today;
+      }
+
+      if (mins.length > 0) {
+        p.priceMin = Math.min(...mins);
+        p.priceMax = Math.max(...maxs);
+        p.priceRangeText = `${p.priceMin}-${p.priceMax}元`;
+      }
+      p.updatedAt = today;
+      catalog.updatedAt = today;
+      closePriceModal();
+      renderAll();
+      showToast("价格与更新日期已保存");
+    }
+
+    function syncSubCategoryOptions(selectedVal) {
+      const scene = document.getElementById("fScene").value;
+      const select = document.getElementById("fSubCategory");
+      select.innerHTML = (SUB_CATEGORIES[scene] || []).map(opt =>
+        `<option value="${opt.value}">${opt.label}</option>`
+      ).join("");
+      if (selectedVal) select.value = selectedVal;
+    }
+
+    function openProductModal(id = null) {
+      editingProductId = id;
+      const p = id ? catalog.products.find(item => item.id === id) : null;
+      document.getElementById("productModalTitle").textContent = p ? `编辑商品 · ${p.name}` : "新增商品";
+
+      document.getElementById("fId").value = p ? p.id : `custom_${Date.now().toString().slice(-6)}`;
+      document.getElementById("fId").disabled = !!p;
+      document.getElementById("fName").value = p ? p.name : "";
+      document.getElementById("fBrand").value = p ? p.brand : "";
+      document.getElementById("fCountry").value = p ? p.brandCountry : "日本";
+      document.getElementById("fScene").value = p ? p.scene : "OUTING";
+      syncSubCategoryOptions(p ? p.subCategory : null);
+      document.getElementById("fValueTag").value = p ? p.valueTag : "MUST_BUY";
+      document.getElementById("fRating").value = p ? p.rating : 5;
+      document.getElementById("fPriceMin").value = p ? p.priceMin : 59;
+      document.getElementById("fPriceMax").value = p ? p.priceMax : 79;
+      document.getElementById("fSpecBadge").value = p ? (p.specBadge || "") : "";
+      document.getElementById("fKeyword").value = p ? (p.searchKeyword || "") : "";
+      document.getElementById("fHighlights").value = p ? (p.highlights || []).join(", ") : "";
+      document.getElementById("fSizeRef").value = p ? (p.sizeReference || "") : "";
+      document.getElementById("fReason").value = p ? (p.reason || "") : "";
+      document.getElementById("fSuitable").value = p ? (p.suitableFor || "") : "";
+      document.getElementById("fCaution").value = p ? (p.caution || "") : "";
+      document.getElementById("fTbId").value = p && p.affiliateIds ? (p.affiliateIds.taobaoItemId || "") : "";
+      document.getElementById("fJdId").value = p && p.affiliateIds ? (p.affiliateIds.jdSkuId || "") : "";
+      document.getElementById("fActive").checked = p ? (p.isActive !== false) : true;
+      document.getElementById("fTodayPick").checked = p ? !!p.isTodayPick : false;
+
+      document.getElementById("productModal").classList.add("open");
+    }
+
+    function closeProductModal() {
+      document.getElementById("productModal").classList.remove("open");
+      editingProductId = null;
+    }
+
+    function saveProductForm() {
+      const id = document.getElementById("fId").value.trim();
+      const name = document.getElementById("fName").value.trim();
+      const brand = document.getElementById("fBrand").value.trim();
+      const priceMin = parseInt(document.getElementById("fPriceMin").value, 10) || 0;
+      const priceMax = Math.max(priceMin, parseInt(document.getElementById("fPriceMax").value, 10) || priceMin);
+      const reason = document.getElementById("fReason").value.trim();
+      const suitableFor = document.getElementById("fSuitable").value.trim();
+      const caution = document.getElementById("fCaution").value.trim();
+
+      if (!id || !name || !brand || priceMin <= 0) {
+        showToast("请填写商品 ID、名称、品牌和有效价格");
+        return;
+      }
+
+      const textBlob = `${name} ${reason} ${suitableFor} ${caution}`;
+      for (const word of FORBIDDEN_MEDICAL) {
+        if (textBlob.includes(word)) {
+          showToast(`触发合规校验：禁止包含医疗宣称词「${word}」`);
+          return;
+        }
+      }
+
+      const today = todayStr();
+      const highlights = document.getElementById("fHighlights").value
+        .split(/[,，]/)
+        .map(s => s.trim())
+        .filter(Boolean)
+        .slice(0, 3);
+
+      const existing = editingProductId ? catalog.products.find(x => x.id === editingProductId) : null;
+      const platformPrices = existing ? existing.platformPrices : [
+        { platform: "TAOBAO", minPrice: priceMin, maxPrice: priceMax, priceText: `${priceMin}-${priceMax}元`, url: null, updatedAt: today, itemId: null, available: true },
+        { platform: "JD", minPrice: priceMin, maxPrice: priceMax, priceText: `${priceMin}-${priceMax}元`, url: null, updatedAt: today, itemId: null, available: true },
+        { platform: "PDD", minPrice: null, maxPrice: null, priceText: null, url: null, updatedAt: today, itemId: null, available: true },
+        { platform: "DOUYIN", minPrice: null, maxPrice: null, priceText: null, url: null, updatedAt: today, itemId: null, available: true }
+      ];
+
+      const record = {
+        ...(existing || {}),
+        id,
+        name,
+        brand,
+        brandCountry: document.getElementById("fCountry").value.trim() || "中国",
+        brandColorHex: existing ? existing.brandColorHex : 4283782485,
+        priceMin,
+        priceMax,
+        priceRangeText: `${priceMin}-${priceMax}元`,
+        scene: document.getElementById("fScene").value,
+        subCategory: document.getElementById("fSubCategory").value,
+        reason: reason || "学生日常高频实用推荐。",
+        suitableFor: suitableFor || "学生及年轻日常使用人群",
+        caution: caution || "下单前请核对规格与退换货政策。",
+        rating: Math.min(5, Math.max(1, parseInt(document.getElementById("fRating").value, 10) || 5)),
+        valueTag: document.getElementById("fValueTag").value,
+        problemTags: existing ? existing.problemTags : [],
+        skinHairTags: existing ? existing.skinHairTags : [],
+        pros: existing ? existing.pros : [],
+        cons: existing ? existing.cons : [],
+        searchKeyword: document.getElementById("fKeyword").value.trim() || `${brand} ${name}`,
+        isTodayPick: document.getElementById("fTodayPick").checked,
+        specBadge: document.getElementById("fSpecBadge").value.trim(),
+        highlights,
+        sizeReference: document.getElementById("fSizeRef").value.trim(),
+        updatedAt: today,
+        isActive: document.getElementById("fActive").checked,
+        affiliateIds: {
+          taobaoItemId: document.getElementById("fTbId").value.trim() || null,
+          jdSkuId: document.getElementById("fJdId").value.trim() || null,
+          pddGoodsSign: existing && existing.affiliateIds ? existing.affiliateIds.pddGoodsSign : null,
+          douyinProductId: existing && existing.affiliateIds ? existing.affiliateIds.douyinProductId : null
+        },
+        platformPrices
+      };
+
+      if (existing) {
+        Object.assign(existing, record);
+      } else {
+        if (catalog.products.some(x => x.id === id)) {
+          showToast("商品 ID 已存在，请更换");
+          return;
+        }
+        catalog.products.unshift(record);
+      }
+      catalog.updatedAt = today;
+      closeProductModal();
+      renderAll();
+      showToast("商品已保存");
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+    function escapeAttr(s) {
+      return String(s ?? "").replace(/'/g, "\\'");
+    }
+
+    loadGithubConfig();
+    loadRelativeCatalog();
+  </script>
+</body>
+</html>
