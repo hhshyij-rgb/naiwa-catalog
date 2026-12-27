@@ -1,0 +1,8 @@
+{
+  "versionCode": 36,
+  "versionName": "4.12.0",
+  "apkUrl": "https://github.com/hhshyij-rgb/naiwa-catalog/releases/download/v4.12.0/naiwa-market-v4.12.0.apk",
+  "releaseNotes": "1. 新增软件内检查更新功能，支持启动静默检查与「我的清单」页面手动检查；2. 支持应用内下载新版安装包并拉起系统覆盖安装，收藏与购物清单数据不丢失。",
+  "forceUpdate": false,
+  "publishedAt": "2026-12-27"
+}
