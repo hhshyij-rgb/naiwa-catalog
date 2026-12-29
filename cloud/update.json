@@ -1,8 +1,8 @@
 {
-  "versionCode": 129,
-  "versionName": "4.105.0",
-  "apkUrl": "https://github.com/hhshyij-rgb/naiwa-catalog/releases/download/v4.105.0/naiwa-market-v4.105.0.apk",
-  "releaseNotes": "高校详情累计 1,155/2,952 所，官方校徽 331 所，官方校园平面图 50 所。",
+  "versionCode": 130,
+  "versionName": "4.106.0",
+  "apkUrl": "https://github.com/hhshyij-rgb/naiwa-catalog/releases/download/v4.106.0/naiwa-market-v4.106.0.apk",
+  "releaseNotes": "高校详情累计 1,170/2,952 所，官方校徽 338 所，官方校园平面图 50 所。",
   "forceUpdate": false,
   "publishedAt": "2026-12-29"
 }
