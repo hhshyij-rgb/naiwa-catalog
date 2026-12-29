@@ -1,8 +1,8 @@
 {
-  "versionCode": 136,
-  "versionName": "4.112.0",
-  "apkUrl": "https://github.com/hhshyij-rgb/naiwa-catalog/releases/download/v4.112.0/naiwa-market-v4.112.0.apk",
-  "releaseNotes": "镜像测速优化：并发测速与自动切源下载。高校详情累计 1,245/2,952 所，官方校徽 386 所，官方校园平面图 50 所。",
+  "versionCode": 137,
+  "versionName": "4.113.0",
+  "apkUrl": "https://github.com/hhshyij-rgb/naiwa-catalog/releases/download/v4.113.0/naiwa-market-v4.113.0.apk",
+  "releaseNotes": "高校详情累计 1,260/2,952 所，官方校徽 393 所，官方校园平面图 55 所。",
   "forceUpdate": false,
   "publishedAt": "2026-12-29",
   "mirrorPrefixes": [
