@@ -1,8 +1,8 @@
 {
-  "versionCode": 36,
-  "versionName": "4.12.0",
-  "apkUrl": "https://github.com/hhshyij-rgb/naiwa-catalog/releases/download/v4.12.0/naiwa-market-v4.12.0.apk",
-  "releaseNotes": "1. 新增软件内检查更新功能，支持启动静默检查与「我的清单」页面手动检查；2. 支持应用内下载新版安装包并拉起系统覆盖安装，收藏与购物清单数据不丢失。",
-  "forceUpdate": false,
-  "publishedAt": "2026-12-27"
+    "versionCode": 107,
+    "versionName": "4.83.0",
+    "apkUrl": "https://github.com/hhshyij-rgb/naiwa-catalog/releases/download/v4.83.0/naiwa-market-v4.83.0.apk",
+    "releaseNotes": "新增 15 所官网一手核实公办本科高校详情（累计 837/2,952 所，31/31省市全覆盖）：含河南 9 所（华北水利水电大学、安阳师范学院、南阳师范学院、河南财经政法大学、黄淮学院、郑州工程技术学院、新乡学院、信阳农林学院、河南警察学院）、四川 4 所（西南科技大学、西南医科大学、成都中医药大学、川北医学院）、湖南 1 所（中南林业科技大学）及广东 1 所（佛山大学）；同时新增 21 枚视觉核验通过的鄂湘粤高校官网校徽原图（含 985/211 湖南大学、中南财经政法大学、华南农业大学、广州中医药大学、华南师范大学等），累计官方校徽 127/2,952 所，官方校园平面图 50 所。",
+    "forceUpdate": false,
+    "publishedAt": "2026-12-29"
 }
